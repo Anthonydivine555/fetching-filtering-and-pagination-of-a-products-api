@@ -5,7 +5,6 @@ const backBtn = document.querySelector('.back-btn')
 const productsContainer = document.querySelector('.js-products-section')
 const paginationContainer = document.querySelector('.pagination-container')
 const searchBox = document.getElementById('search-box')
-const searchBtn = document.getElementById('search-btn')
 let currentCategory  = null;
 let currentPage = 1;
 const limit = 20;
@@ -16,6 +15,9 @@ let currentSearch = "";
 fetchProducts()
 currentCategory
 async function fetchProducts(page = 1, category = null, search) {
+  currentPage = page;
+  currentCategory = category;
+  currentSearch = search;
   const skip = (page - 1) * limit;
   let url;
   if (search) {
@@ -130,7 +132,34 @@ function renderPagination(totalItems, currentPage) {
     paginationContainer.innerHTML = '';
     return;
   }
-  for (let i = 1; i <= totalPages; i++) {
+  const prevBtn = document.createElement('button');
+  prevBtn.textContent = 'Prev';
+  prevBtn.classList.add('border-2','border-blue-700','py-2','px-4');
+
+  if (currentPage === 1) {
+    prevBtn.disabled = true;
+    prevBtn.classList.add('opacity-40','cursor-not-allowed');
+  }
+
+  prevBtn.addEventListener('click', () => {
+    if (currentPage > 1) {
+      fetchProducts(currentPage - 1, currentCategory, currentSearch);
+      productsContainer.scrollIntoView({ behavior: "smooth" });
+    }
+  });
+
+  
+  paginationContainer.appendChild(prevBtn);
+
+  const maxVisible = 5;
+  let start = Math.max(1, currentPage - 2);
+  let end = Math.min(totalPages, start + maxVisible - 1);
+
+  if (end - start < maxVisible - 1) {
+    start = Math.max(1, end - maxVisible + 1);
+  }
+
+  for (let i = start; i <= end; i++) {
     const btn = document.createElement('button');
     btn.classList.add('border-2', 'border-blue-700', 'py-2', 'px-4')
     btn.textContent = i;
@@ -149,6 +178,24 @@ function renderPagination(totalItems, currentPage) {
 
     paginationContainer.appendChild(btn);
   }
+
+  const nextBtn = document.createElement('button');
+  nextBtn.textContent = 'Next';
+  nextBtn.classList.add('border-2','border-blue-700','py-2','px-4');
+
+  if (currentPage === totalPages) {
+    nextBtn.disabled = true;
+    nextBtn.classList.add('opacity-40','cursor-not-allowed');
+  }
+
+  nextBtn.addEventListener('click', () => {
+    if (currentPage < totalPages) {
+      fetchProducts(currentPage + 1, currentCategory, currentSearch);
+      productsContainer.scrollIntoView({ behavior: "smooth" });
+    }
+  });
+
+  paginationContainer.appendChild(nextBtn);
 }
 
 function createButton(text) {
