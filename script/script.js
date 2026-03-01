@@ -116,7 +116,6 @@ function renderProducts(products) {
   document.querySelectorAll('.add-to-cart').forEach(btn => { 
     btn.addEventListener('click', () => {
       alert("Product added to cart!");
-      console.log('clicked')
     })
   }) 
 }
@@ -151,7 +150,7 @@ function renderPagination(totalItems, currentPage) {
   
   paginationContainer.appendChild(prevBtn);
 
-  const maxVisible = 5;
+  const maxVisible = 3;
   let start = Math.max(1, currentPage - 2);
   let end = Math.min(totalPages, start + maxVisible - 1);
 
